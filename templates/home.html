@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}StudyBuddy | Learn Skills Online{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <p class="text-primary fw-semibold mb-2">Online learning for curious people</p>
+                <h1 class="display-5 fw-bold">Build practical skills with courses from real instructors.</h1>
+                <p class="lead text-muted mt-3">Browse focused lessons, track your progress, and keep every course in one clean dashboard.</p>
+                <div class="d-flex gap-2 mt-4">
+                    <a class="btn btn-primary btn-lg" href="{% url 'courses:list' %}">Explore Courses</a>
+                    {% if not user.is_authenticated %}
+                        <a class="btn btn-outline-primary btn-lg" href="{% url 'users:register' %}">Join Free</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-panel">
+                    <div class="hero-panel-header">Today</div>
+                    <div class="lesson-row active">Django fundamentals <span>42%</span></div>
+                    <div class="lesson-row">Designing course content <span>New</span></div>
+                    <div class="lesson-row">Quiz practice <span>8/10</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Featured Courses</h2>
+            <p class="text-muted mb-0">Start with the newest learning paths.</p>
+        </div>
+        <a href="{% url 'courses:list' %}" class="btn btn-outline-primary">View all</a>
+    </div>
+    <div class="row g-4">
+        {% for course in featured_courses %}
+            <div class="col-md-6 col-xl-4">
+                {% include "courses/includes/course_card.html" with course=course %}
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="empty-state">No courses yet. Instructor accounts can create the first one.</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

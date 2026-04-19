@@ -1,0 +1,21 @@
+<div class="course-card h-100">
+    <a href="{{ course.get_absolute_url }}" class="course-thumb">
+        {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+        {% else %}
+            <div class="course-thumb-placeholder">{{ course.title|first }}</div>
+        {% endif %}
+    </a>
+    <div class="course-card-body">
+        <div class="d-flex justify-content-between gap-2 mb-2">
+            <span class="badge text-bg-primary">{{ course.lesson_count }} lessons</span>
+            <span class="rating">★ {{ course.average_rating }}</span>
+        </div>
+        <h3 class="h5"><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></h3>
+        <p class="text-muted small">{{ course.description|truncatewords:18 }}</p>
+        <div class="d-flex justify-content-between align-items-center mt-auto">
+            <span class="small text-muted">By {{ course.instructor.get_full_name|default:course.instructor.username }}</span>
+            <span class="fw-bold">${{ course.price }}</span>
+        </div>
+    </div>
+</div>

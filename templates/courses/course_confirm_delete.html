@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-5"><div class="form-shell"><h1 class="h3">Delete {{ object.title }}?</h1><p class="text-muted">This removes modules, lessons, enrollments, reviews, and progress.</p><form method="post">{% csrf_token %}<button class="btn btn-danger">Delete course</button><a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Cancel</a></form></div></section>
+{% endblock %}

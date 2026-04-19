@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | StudyBuddy{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 fw-bold">Student Dashboard</h1>
+            <p class="text-muted mb-0">Continue learning where you left off.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'courses:list' %}">Find courses</a>
+    </div>
+    <div class="row g-4">
+        {% for enrollment in enrollments %}
+            <div class="col-md-6 col-xl-4">
+                {% include "courses/includes/course_card.html" with course=enrollment.course %}
+            </div>
+        {% empty %}
+            <div class="col-12"><div class="empty-state">You have not enrolled in any courses yet.</div></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

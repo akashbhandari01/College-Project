@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} | StudyBuddy{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <a href="{{ lesson.module.course.get_absolute_url }}" class="small">&larr; Back to course</a>
+            <h1 class="h2 fw-bold mt-2">{{ lesson.title }}</h1>
+            {% if lesson.video %}
+                <video class="lesson-video my-4" controls src="{{ lesson.video.url }}"></video>
+            {% endif %}
+            <div class="lesson-content">{{ lesson.content|linebreaks }}</div>
+            {% if user.is_student %}
+                <form method="post" action="{% url 'courses:lesson_complete' lesson.pk %}" class="mt-4">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" {% if progress.completed %}disabled{% endif %}>
+                        {% if progress.completed %}Completed{% else %}Mark complete{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+        <div class="col-lg-4">
+            <div class="side-panel">
+                <h2 class="h5">Course lessons</h2>
+                {% for module in lesson.module.course.modules.all %}
+                    <p class="fw-semibold mb-1">{{ module.title }}</p>
+                    <ul class="small">
+                        {% for item in module.lessons.all %}
+                            <li><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></li>
+                        {% endfor %}
+                    </ul>
+                {% endfor %}
+                {% if lesson.quiz %}
+                    <a class="btn btn-outline-primary w-100" href="{% url 'courses:quiz_detail' lesson.quiz.pk %}">Take quiz</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

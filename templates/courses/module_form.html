@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-5"><div class="form-shell"><h1 class="h3 fw-bold">Add module to {{ course.title }}</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Add module</button></form></div></section>
+{% endblock %}

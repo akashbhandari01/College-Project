@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} | StudyBuddy{% endblock %}
+{% block content %}
+<section class="course-detail-hero py-5">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <p class="text-primary fw-semibold">By {{ course.instructor.get_full_name|default:course.instructor.username }}</p>
+                <h1 class="display-6 fw-bold">{{ course.title }}</h1>
+                <p class="lead text-muted">{{ course.description }}</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge text-bg-light border">{{ course.lesson_count }} lessons</span>
+                    <span class="badge text-bg-light border">★ {{ course.average_rating }} rating</span>
+                    <span class="badge text-bg-light border">${{ course.price }}</span>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                {% if course.thumbnail %}
+                    <img class="detail-thumb" src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+                {% else %}
+                    <div class="detail-thumb placeholder">{{ course.title|first }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 fw-bold">Curriculum</h2>
+                {% if user == course.instructor %}
+                    <a class="btn btn-sm btn-primary" href="{% url 'courses:module_add' course.pk %}">Add module</a>
+                {% endif %}
+            </div>
+            <div class="accordion" id="curriculum">
+                {% for module in course.modules.all %}
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#module{{ module.pk }}">
+                                {{ module.title }}
+                            </button>
+                        </h3>
+                        <div id="module{{ module.pk }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#curriculum">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush">
+                                    {% for lesson in module.lessons.all %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            {% if is_enrolled or user == course.instructor %}
+                                                <a href="{{ lesson.get_absolute_url }}">{{ lesson.title }}</a>
+                                            {% else %}
+                                                <span>{{ lesson.title }}</span>
+                                            {% endif %}
+                                            {% if lesson.quiz %}<a class="badge text-bg-info" href="{% url 'courses:quiz_detail' lesson.quiz.pk %}">Quiz</a>{% endif %}
+                                        </li>
+                                    {% empty %}
+                                        <li class="list-group-item text-muted">No lessons yet.</li>
+                                    {% endfor %}
+                                </ul>
+                                {% if user == course.instructor %}
+                                    <a class="btn btn-sm btn-outline-primary mt-3" href="{% url 'courses:lesson_add' module.pk %}">Add lesson</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">No modules yet.</div>
+                {% endfor %}
+            </div>
+
+            <h2 class="h4 fw-bold mt-5">Reviews</h2>
+            {% if can_review %}
+                <form class="review-form mb-4" method="post" action="{% url 'courses:review' course.pk %}">
+                    {% csrf_token %}
+                    {{ review_form.as_p }}
+                    <button class="btn btn-primary">Post review</button>
+                </form>
+            {% endif %}
+            {% for review in course.reviews.all %}
+                <div class="review-item">
+                    <strong>{{ review.user.username }}</strong>
+                    <span class="rating">★ {{ review.rating }}</span>
+                    <p class="mb-0 text-muted">{{ review.comment|default:"No comment." }}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted">No reviews yet.</p>
+            {% endfor %}
+        </div>
+        <div class="col-lg-4">
+            <div class="side-panel">
+                {% if user.is_authenticated %}
+                    {% if user == course.instructor %}
+                        <a class="btn btn-primary w-100 mb-2" href="{% url 'courses:update' course.pk %}">Edit course</a>
+                        <a class="btn btn-outline-primary w-100 mb-2" href="{% url 'courses:students' course.pk %}">View students</a>
+                        <a class="btn btn-outline-danger w-100" href="{% url 'courses:delete' course.pk %}">Delete course</a>
+                    {% elif is_enrolled %}
+                        <a class="btn btn-primary w-100" href="{% url 'users:student_dashboard' %}">Go to dashboard</a>
+                    {% else %}
+                        <form method="post" action="{% url 'courses:enroll' course.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-primary w-100">Enroll now</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <a class="btn btn-primary w-100" href="{% url 'users:login' %}">Login to enroll</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
